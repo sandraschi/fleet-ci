@@ -28,6 +28,23 @@ jobs:
         with:
           python-version: ${{ inputs.python-version }}
 
+      - name: Checkout fleet-ci guard
+        uses: actions/checkout@v4
+        with:
+          repository: sandraschi/fleet-ci
+          ref: v1
+          path: .fleet-ci
+          sparse-checkout: scripts
+
+      # Fails on control chars, mojibake, literal \u2014 and CR CR LF in files changed by
+      # this push/PR (PowerShell write-path damage, fleet sweep 2026-12-08). Files that
+      # contain such bytes on purpose go in .text-damage-ignore (glob per line).
+      - name: Text damage guard
+        shell: pwsh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python .fleet-ci/scripts/check-text-damage.py --base "$env:BASE_SHA"
+
       - name: Detect src directory
         id: src
         shell: pwsh

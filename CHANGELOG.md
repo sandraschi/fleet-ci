@@ -8,6 +8,18 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added (2026-12-08)
+
+- **Text damage guard** (`scripts/check-text-damage.py`, step in `hybrid.yml` and
+  `python.yml`): fails CI when files changed by the push/PR contain control
+  characters left by PowerShell eating backtick escapes, mojibake (UTF-8 read as
+  cp1252), literal `\u2014` text, or CR CR LF / CR-only line endings. Only changed
+  files are checked, so existing leftovers do not turn CI red. Repos list files
+  that contain such bytes on purpose in `.text-damage-ignore` (one glob per line).
+  Local use: `python scripts/check-text-damage.py --staged`.
+  Background: a 2026-12-07 scan found this damage in 120 of 379 repos.
+
+
 ### Added (2026-08-28)
 
 - **`scripts/competitor-scan.ps1`** -- new standalone script (not a CI
